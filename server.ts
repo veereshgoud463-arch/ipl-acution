@@ -1576,9 +1576,7 @@ async function startServer() {
     });
   }
 
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`IPL Auction server listening on http://localhost:${PORT}`);
-  });
+  server.listen(PORT, '0.0.0.0');
 }
 
 startServer().catch((err) => {
