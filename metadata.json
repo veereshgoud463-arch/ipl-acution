@@ -1,0 +1,6 @@
+{
+  "name": "IPL Auction 2023-2027",
+  "description": "A realistic IPL mega auction simulator featuring players active across the 2023 to 2027 cycle, authentic bid increments, RTM cards, smart franchise AI, and squad analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
