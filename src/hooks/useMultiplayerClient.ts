@@ -6,6 +6,7 @@ import type {
   ServerToClientMessage,
 } from '../shared/multiplayerTypes';
 import { auctionAudio } from '../utils/audio';
+import { serverApiUrl, serverWebSocketUrl } from '../utils/serverUrl';
 
 const SESSION_KEY = 'ipl_auction_mp_session_v1';
 
@@ -50,11 +51,6 @@ export function extractRoomCode(raw: string): string {
   const match = trimmed.match(/[?&]room=([A-Za-z0-9]{4,8})/);
   if (match) return match[1].toUpperCase();
   return trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-}
-
-function buildWsUrl(): string {
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${proto}//${window.location.host}/ws`;
 }
 
 function playSoundEvent(
@@ -132,7 +128,9 @@ export function useMultiplayerClient() {
       if (!code || !pid || !token || manualLeaveRef.current) return;
       try {
         const resp = await fetch(
-          `/api/rooms/${encodeURIComponent(code)}/state?since=${lastSoundTimeRef.current}`,
+          serverApiUrl(
+            `/api/rooms/${encodeURIComponent(code)}/state?since=${lastSoundTimeRef.current}`
+          ),
           {
             headers: {
               'x-participant-id': pid,
@@ -204,7 +202,7 @@ export function useMultiplayerClient() {
     try {
       if (msg.type === 'CREATE_ROOM') {
         setConnecting(true);
-        const resp = await fetch('/api/rooms', {
+        const resp = await fetch(serverApiUrl('/api/rooms'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: msg.name, teamId: msg.teamId, mode: msg.mode }),
@@ -223,7 +221,7 @@ export function useMultiplayerClient() {
       if (msg.type === 'JOIN_ROOM') {
         setConnecting(true);
         const code = extractRoomCode(msg.code);
-        const resp = await fetch(`/api/rooms/${encodeURIComponent(code)}/join`, {
+        const resp = await fetch(serverApiUrl(`/api/rooms/${encodeURIComponent(code)}/join`), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -252,7 +250,7 @@ export function useMultiplayerClient() {
         setError('Not connected to an auction room.');
         return;
       }
-      const resp = await fetch(`/api/rooms/${encodeURIComponent(code)}/action`, {
+      const resp = await fetch(serverApiUrl(`/api/rooms/${encodeURIComponent(code)}/action`), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -355,7 +353,7 @@ export function useMultiplayerClient() {
 
     let ws: WebSocket;
     try {
-      ws = new WebSocket(buildWsUrl());
+      ws = new WebSocket(serverWebSocketUrl());
     } catch {
       transportRef.current = 'http';
       setConnecting(false);

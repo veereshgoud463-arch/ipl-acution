@@ -21,6 +21,7 @@ import { TEAMS } from '../data/teams';
 import type { RoomParticipant, RoomSnapshot } from '../shared/multiplayerTypes';
 import { formatCr, roundCr } from '../engine/auctionEngine';
 import { extractRoomCode } from '../hooks/useMultiplayerClient';
+import { serverApiUrl } from '../utils/serverUrl';
 import { TeamCrest } from './TeamCrest';
 import { PlayerAvatar } from './PlayerPortrait';
 import { IplRulesModal } from './IplRulesModal';
@@ -119,7 +120,7 @@ export function MultiplayerLobby({
     setRoomLookup({ status: 'checking' });
     const timer = window.setTimeout(async () => {
       try {
-        const resp = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
+        const resp = await fetch(serverApiUrl(`/api/rooms/${encodeURIComponent(code)}`));
         if (cancelled) return;
         if (resp.ok) {
           const data = await resp.json();

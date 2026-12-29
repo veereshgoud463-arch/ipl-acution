@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Player, PlayerRole, TeamId } from '../types';
 import { TEAM_MAP } from '../data/teams';
+import { serverApiUrl } from '../utils/serverUrl';
 
 const ROLE_PORTRAITS: Record<PlayerRole, string> = {
   BAT: '/src/assets/images/player_portrait_batter_1798522323590.jpg',
@@ -38,7 +39,7 @@ function getInitials(name: string): string {
 }
 
 function getPhotoSrc(name: string): string {
-  return `/api/player-photo?name=${encodeURIComponent(name)}`;
+  return serverApiUrl(`/api/player-photo?name=${encodeURIComponent(name)}`);
 }
 
 interface PlayerPortraitProps {

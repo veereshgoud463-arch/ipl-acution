@@ -1373,6 +1373,24 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  const frontendOrigin = process.env.FRONTEND_ORIGIN;
+  app.use((req, res, next) => {
+    const requestOrigin = req.get('Origin');
+    if (frontendOrigin && requestOrigin === frontendOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', frontendOrigin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, x-participant-id, x-reconnect-token'
+      );
+      if (req.method === 'OPTIONS') {
+        res.sendStatus(204);
+        return;
+      }
+    }
+    next();
+  });
   app.use(express.json({ limit: '64kb' }));
 
   app.get('/api/health', (_req, res) => {
